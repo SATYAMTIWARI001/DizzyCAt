@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-QHspYcLLOKSarKa9WCONpLgp80qJjPebMyusqjGSeoo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <title>PixelPaw</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+  </head>
+  <body>
+    <div id="preview-chrome" class="preview-chrome" hidden>
+      <div class="preview-banner">
+        <span class="preview-title">PixelPaw</span>
+        <span class="preview-hint">Click pet · Double-click for time · Right-click for menu · Drag to move · Cmd/Ctrl+Shift+P for commands</span>
+      </div>
+    </div>
+
+    <div id="pet-stage" class="pet-stage">
+      <canvas id="pet-canvas" aria-label="PixelPaw 3D Desktop Companion"></canvas>
+
+      <!-- Active Timers Stack -->
+      <div id="timers-stack" class="timers-stack interactive-ui" aria-live="polite"></div>
+
+      <!-- Speech Bubble -->
+      <div id="speech-bubble" class="speech-bubble interactive-ui" role="status" aria-live="polite" hidden>
+        <div class="bubble-header">
+          <span id="bubble-title" class="bubble-title"></span>
+          <button id="bubble-close" class="icon-btn" type="button" aria-label="Close bubble">&times;</button>
+        </div>
+        <div id="bubble-body" class="bubble-body"></div>
+        <div class="bubble-tail" aria-hidden="true"></div>
+      </div>
+
+      <!-- Right-Click Context / Popup Menu -->
+      <div id="context-menu" class="context-menu interactive-ui" role="menu" hidden>
+        <div class="menu-section-label">Quick Timer</div>
+        <div class="menu-timer-row">
+          <button type="button" class="chip-btn" data-timer="5m">5m</button>
+          <button type="button" class="chip-btn" data-timer="10m">10m</button>
+          <button type="button" class="chip-btn" data-timer="25m" title="Pomodoro 25m">25m</button>
+          <button type="button" id="menu-custom-timer-toggle" class="chip-btn">Custom</button>
+        </div>
+        <form id="custom-timer-form" class="inline-form" hidden>
+          <input
+            id="custom-timer-input"
+            type="text"
+            placeholder="e.g. 1h30m Focus or 45s"
+            autocomplete="off"
+          />
+          <button type="submit" class="primary-mini-btn">Start</button>
+        </form>
+
+        <div class="menu-divider"></div>
+        <button type="button" class="menu-item" id="menu-time">Show Time &amp; Date</button>
+        <button type="button" class="menu-item" id="menu-agenda">Today's Agenda</button>
+        <button type="button" class="menu-item" id="menu-add-event">Quick Add Event...</button>
+        <button type="button" class="menu-item" id="menu-command">Command Box</button>
+
+        <div class="menu-divider"></div>
+        <div class="menu-section-label">Switch Pet</div>
+        <div id="menu-pet-row" class="menu-pet-row">
+          <button type="button" class="chip-btn" data-pet="cat">Cat</button>
+          <button type="button" class="chip-btn" data-pet="dog">Dog</button>
+          <button type="button" class="chip-btn" data-pet="bird">Bird</button>
+        </div>
+
+        <div class="menu-divider"></div>
+        <button type="button" class="menu-item" id="menu-settings">Settings</button>
+      </div>
+
+      <!-- Settings Panel -->
+      <div id="settings-panel" class="settings-panel interactive-ui" role="dialog" aria-label="PixelPaw Settings" hidden>
+        <div class="panel-header">
+          <span class="panel-title">Settings</span>
+          <button id="settings-close" class="icon-btn" type="button" aria-label="Close settings">&times;</button>
+        </div>
+        <div class="panel-grid">
+          <label class="field-row">
+            <span>Pet</span>
+            <select id="setting-pet"></select>
+          </label>
+          <label class="field-row">
+            <span>Scale (<span id="setting-scale-val" class="tabular">1.0x</span>)</span>
+            <input id="setting-scale" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+          </label>
+          <label class="toggle-row">
+            <span>Always on top</span>
+            <input id="setting-ontop" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Start at login</span>
+            <input id="setting-login" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>Sound effects</span>
+            <input id="setting-sound" type="checkbox" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Hourly chime</span>
+            <input id="setting-hourly" type="checkbox" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Bottom Command Dock -->
+      <div id="command-dock" class="command-dock interactive-ui">
+        <button
+          id="command-toggle"
+          class="dock-pill-btn"
+          type="button"
+          title="Open command box (Cmd/Ctrl+Shift+P)"
+          aria-label="Toggle command box"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <span>Ask</span>
+        </button>
+
+        <form id="command-form" class="command-form" hidden>
+          <input
+            id="command-input"
+            type="text"
+            placeholder="time · timer 5m · add Meeting 3pm · help"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit" class="send-btn" aria-label="Run command">Go</button>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./ui.js"></script>
+  </body>
+</html>

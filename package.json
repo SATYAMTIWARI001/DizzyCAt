@@ -1,0 +1,60 @@
+{
+  "name": "pixelpaw",
+  "version": "1.0.0",
+  "description": "Cross-platform local 3D desktop pet companion with time, timers, and natural-language calendar reminders.",
+  "main": "main.js",
+  "author": "PixelPaw Contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "node scripts/dev.js",
+    "dist": "electron-builder",
+    "build": "node scripts/verify.js",
+    "lint": "node scripts/verify.js --lint"
+  },
+  "dependencies": {
+    "chrono-node": "^2.10.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "dev.pixelpaw.app",
+    "productName": "PixelPaw",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "assets/icon.png",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "icon": "assets/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "category": "Utility",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  }
+}
