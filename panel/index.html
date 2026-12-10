@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-QHspYcLLOKSarKa9WCONpLgp80qJjPebMyusqjGSeoo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <title>PixelPaw Settings</title>
+    <link rel="stylesheet" href="./panel.css" />
+    <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img src="../assets/icons/icon.png" alt="PixelPaw" class="brand-icon" />
+          <div>
+            <h1>PixelPaw Settings</h1>
+            <p class="subtitle">Tap your cat 5 times anytime to toggle this window</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="btn-toggle-pet" type="button" class="btn-chip">Hide Pet</button>
+        </div>
+      </header>
+
+      <section class="preview-card">
+        <canvas id="preview-canvas"></canvas>
+        <div class="preview-actions">
+          <button type="button" data-anim="happy">Happy</button>
+          <button type="button" data-anim="meow">Meow</button>
+          <button type="button" data-anim="jump">Jump</button>
+          <button type="button" data-anim="sit">Sit</button>
+          <button type="button" data-anim="sleep">Sleep</button>
+        </div>
+      </section>
+
+      <div id="voice-confirm-banner" class="confirm-banner hidden" role="alert">
+        <span id="voice-confirm-banner-text"></span>
+        <div class="inline-row">
+          <button type="button" id="voice-confirm-yes" class="btn-primary">Yes</button>
+          <button type="button" id="voice-confirm-no" class="btn-secondary">No</button>
+        </div>
+      </div>
+
+      <main class="content stack-md">
+        <!-- Pet Size -->
+        <section class="card stack-sm">
+          <div class="inline-between">
+            <h2>Pet Size</h2>
+            <div class="inline-row">
+              <span id="size-value" class="mono-val">100%</span>
+              <button id="btn-reset-size" type="button" class="btn-link">Reset</button>
+            </div>
+          </div>
+          <input id="size-slider" type="range" min="50" max="300" step="5" value="100" />
+        </section>
+
+        <!-- Fur Color -->
+        <section class="card stack-sm">
+          <h2>Fur Color</h2>
+          <div id="fur-choices" class="swatch-grid"></div>
+        </section>
+
+        <!-- Outfits (Hat, Bow Tie, Glasses, Scarf) -->
+        <section class="card stack-sm">
+          <div class="inline-between">
+            <h2>Outfits</h2>
+            <button id="btn-clear-outfits" type="button" class="btn-link">Clear All</button>
+          </div>
+          <div id="quick-outfits-grid" class="btn-grid"></div>
+        </section>
+
+        <!-- Roaming & Offline Voice -->
+        <section class="card stack-sm">
+          <h2>Behavior &amp; Voice</h2>
+          <label class="toggle-row">
+            <span>Roaming</span>
+            <input id="beh-roaming" type="checkbox" />
+          </label>
+          <label class="toggle-row">
+            <span>Voice Assistant (Offline)</span>
+            <input id="voice-enabled" type="checkbox" />
+          </label>
+
+          <div id="voice-friendly-row" class="voice-helper">
+            <div class="inline-between voice-helper-top">
+              <span id="voice-model-status" class="muted-note flush">Checking offline speech model...</span>
+              <div class="inline-row">
+                <button type="button" id="btn-voice-mute" class="btn-secondary hidden">Mute</button>
+                <button type="button" id="btn-download-model" class="btn-primary">Download voice model</button>
+              </div>
+            </div>
+            <div id="voice-dl-wrap" class="progress-wrap hidden">
+              <div class="progress-track"><div id="voice-dl-bar" class="progress-bar"></div></div>
+              <div id="voice-dl-label" class="muted-note flush">Preparing download...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quick Timer -->
+        <section class="card stack-sm">
+          <h2>Quick Timer</h2>
+          <div class="btn-row-3">
+            <button type="button" class="btn-secondary quick-timer" data-sec="300" data-label="5m Timer">5 min</button>
+            <button type="button" class="btn-secondary quick-timer" data-sec="600" data-label="10m Timer">10 min</button>
+            <button type="button" class="btn-secondary quick-timer" data-sec="1500" data-label="Focus 25m">25 min</button>
+          </div>
+          <form id="custom-timer-form" class="form-row flush">
+            <input id="timer-dur-input" type="text" placeholder="e.g. 15m or 90s" required />
+            <input id="timer-label-input" type="text" placeholder="Label (optional)" />
+            <button type="submit" class="btn-primary">Start</button>
+          </form>
+          <div id="timers-list" class="item-list"></div>
+        </section>
+
+        <!-- Collapsed Advanced Section -->
+        <details id="advanced-details" class="advanced-section">
+          <summary>Advanced</summary>
+          <div class="advanced-body stack-md">
+            <!-- Pet Type & Eyes -->
+            <div class="card stack-sm">
+              <h2>Companion &amp; Eyes</h2>
+              <div id="pet-choices" class="choice-row"></div>
+              <div class="inline-between flush">
+                <span>Eye Color</span>
+                <div class="inline-row">
+                  <div id="eye-presets" class="eye-presets"></div>
+                  <input id="eye-color-input" type="color" value="#38b000" title="Custom eye color" />
+                </div>
+              </div>
+            </div>
+
+            <!-- All Outfits & Seasonal Looks -->
+            <div class="card stack-sm">
+              <div class="inline-between">
+                <h2>More Outfits &amp; Colors</h2>
+                <button id="btn-random-outfit" type="button" class="btn-link">Random</button>
+              </div>
+              <div class="btn-grid" id="seasonal-presets"></div>
+              <div id="outfit-slots-container" class="stack-sm"></div>
+            </div>
+
+            <!-- Behavior Details -->
+            <div class="card stack-sm">
+              <h2>Movement &amp; Audio</h2>
+              <label class="toggle-row">
+                <span>Stay in One Spot</span>
+                <input id="beh-stay" type="checkbox" />
+              </label>
+              <label class="field-row">
+                <span>Roam Area</span>
+                <select id="beh-roam-area">
+                  <option value="bottom">Bottom Edge</option>
+                  <option value="whole">Whole Screen</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Activity Level</span>
+                <select id="beh-activity">
+                  <option value="lazy">Lazy</option>
+                  <option value="normal">Normal</option>
+                  <option value="hyper">Hyper</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Sleep After Idle (min)</span>
+                <input id="beh-sleep-min" type="number" min="1" max="60" value="2" />
+              </label>
+              <label class="toggle-row">
+                <span>Pet Sound Effects</span>
+                <input id="beh-sounds" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Idle Speech Bubbles</span>
+                <input id="beh-personality" type="checkbox" />
+              </label>
+              <label class="field-row">
+                <span>Frame Rate Cap</span>
+                <select id="beh-fps">
+                  <option value="30">30 FPS</option>
+                  <option value="60">60 FPS</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Calendar & Clock -->
+            <div class="card stack-sm">
+              <h2>Calendar &amp; Clock</h2>
+              <form id="calendar-add-form" class="form-row flush">
+                <input id="calendar-text-input" type="text" placeholder="Meeting tomorrow 3pm" required />
+                <button type="submit" class="btn-primary">Add</button>
+              </form>
+              <p id="calendar-feedback" class="muted-note flush">
+                Saves locally and opens a .ics event in your calendar app.
+              </p>
+              <label class="toggle-row">
+                <span>Use 24-Hour Time</span>
+                <input id="time-24h" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Hourly Chime Bubble</span>
+                <input id="time-chime" type="checkbox" />
+              </label>
+              <div id="events-list" class="item-list"></div>
+            </div>
+
+            <!-- Offline Voice & Commands -->
+            <div class="card stack-sm">
+              <div class="inline-between">
+                <h2>Voice &amp; Speech Details</h2>
+                <span id="voice-phase-pill" class="badge">idle</span>
+              </div>
+              <p id="voice-status-desc" class="muted-note flush">Offline Vosk speech recognition (optional).</p>
+              <label class="field-row">
+                <span>Listening Mode</span>
+                <select id="voice-mode">
+                  <option value="wake">Wake Word ("Hey Pixel")</option>
+                  <option value="ptt">Push-to-Talk Shortcut</option>
+                  <option value="always">Always Listening</option>
+                  <option value="off">Voice Off</option>
+                </select>
+              </label>
+              <div id="voice-always-warn" class="warn-box hidden">
+                Microphone remains active in RAM while unmuted. No audio leaves this device.
+              </div>
+              <label class="field-row">
+                <span>Wake Word</span>
+                <input id="voice-wake-phrase" type="text" maxlength="40" value="hey pixel" />
+              </label>
+              <label class="field-row">
+                <span>Push-to-Talk Key</span>
+                <input id="voice-ptt-shortcut" type="text" maxlength="48" value="CommandOrControl+Shift+Space" />
+              </label>
+              <label class="field-row">
+                <span>Panic Mute Key</span>
+                <input id="voice-panic-shortcut" type="text" maxlength="48" value="CommandOrControl+Shift+M" />
+              </label>
+              <label class="field-row">
+                <span>Model Language</span>
+                <select id="voice-model-id">
+                  <option value="en-us">English (US Small ~40 MB)</option>
+                  <option value="en-in">English (India Small ~36 MB)</option>
+                  <option value="hi">Hindi (Small ~42 MB)</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Microphone</span>
+                <select id="voice-mic-device">
+                  <option value="default">System Default</option>
+                </select>
+              </label>
+              <div class="meter-row">
+                <div class="meter-track"><div id="voice-level-bar" class="meter-fill"></div></div>
+                <button type="button" id="btn-test-mic" class="btn-secondary">Test Mic</button>
+              </div>
+              <div id="voice-live-transcript" class="muted-note flush">Last heard: —</div>
+              <div class="btn-grid">
+                <button type="button" id="btn-check-mic-perm" class="btn-secondary">Mic Permission</button>
+                <button type="button" id="btn-refresh-apps" class="btn-secondary">Rescan Apps</button>
+                <button type="button" data-perm="microphone" class="btn-secondary perm-link">Mic Settings</button>
+                <button type="button" data-perm="accessibility" class="btn-secondary perm-link mac-only">Accessibility</button>
+              </div>
+
+              <label class="field-row">
+                <span>OS Speech Voice</span>
+                <select id="voice-tts-voice">
+                  <option value="">System Default</option>
+                </select>
+              </label>
+              <div class="inline-between flush">
+                <span>Speech Rate</span>
+                <span id="voice-tts-rate-val" class="mono-val">1.0x</span>
+              </div>
+              <input id="voice-tts-rate" type="range" min="0.5" max="2.0" step="0.1" value="1.0" />
+              <div class="inline-between flush">
+                <span>Voice Volume</span>
+                <span id="voice-tts-vol-val" class="mono-val">85%</span>
+              </div>
+              <input id="voice-tts-volume" type="range" min="0" max="100" step="5" value="85" />
+              <label class="toggle-row">
+                <span>Speak Responses Aloud</span>
+                <input id="voice-speak-responses" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Speech Bubbles Only</span>
+                <input id="voice-bubbles-only" type="checkbox" />
+              </label>
+              <div class="inline-row">
+                <button type="button" id="btn-test-tts" class="btn-secondary flex-1">Test Voice</button>
+                <button type="button" id="btn-stop-tts" class="btn-secondary">Stop</button>
+              </div>
+
+              <div class="inline-between flush">
+                <span>Confidence Threshold</span>
+                <span id="voice-conf-val" class="mono-val">0.52</span>
+              </div>
+              <input id="voice-confidence" type="range" min="0.2" max="0.95" step="0.02" value="0.52" />
+              <label class="field-row">
+                <span>Confirmation Policy</span>
+                <select id="voice-confirm-level">
+                  <option value="high">High Danger Only</option>
+                  <option value="medium">Medium + High Actions</option>
+                  <option value="all">Confirm Every Command</option>
+                </select>
+              </label>
+              <label class="toggle-row">
+                <span>whisper.cpp Dictation Flag</span>
+                <input id="voice-whisper-flag" type="checkbox" />
+              </label>
+            </div>
+
+            <!-- Commands, Macros, Bookmarks & History -->
+            <div class="card stack-sm">
+              <h2>Commands, Macros &amp; History</h2>
+              <form id="panel-cmd-form" class="form-row flush">
+                <input id="panel-cmd-input" type="text" placeholder="Run command (e.g. timer 5m, volume 50)" required />
+                <button type="submit" class="btn-primary">Run</button>
+              </form>
+              <div id="panel-cmd-result" class="muted-note flush">Offline command runner.</div>
+
+              <form id="macro-form" class="stack-sm">
+                <input id="macro-trigger" type="text" class="full-input" placeholder='Macro phrase (e.g. "start work")' required />
+                <input id="macro-steps" type="text" class="full-input" placeholder="Commands separated by commas" required />
+                <button type="submit" class="btn-secondary">Save Macro</button>
+              </form>
+              <div id="macros-list" class="item-list"></div>
+
+              <form id="bookmark-form" class="form-row flush">
+                <input id="bookmark-name" type="text" placeholder="Bookmark name" required />
+                <input id="bookmark-url" type="text" placeholder="https://..." required />
+                <button type="submit" class="btn-secondary">Add</button>
+              </form>
+              <div id="bookmarks-list" class="item-list"></div>
+
+              <input id="cheat-search" type="text" class="full-input" placeholder="Filter voice commands..." />
+              <div id="cheat-list" class="item-list"></div>
+
+              <div class="inline-between flush">
+                <h3>Command History</h3>
+                <button type="button" id="btn-clear-history" class="btn-link">Clear</button>
+              </div>
+              <div id="history-list" class="item-list"></div>
+            </div>
+
+            <!-- System & Shortcuts -->
+            <div class="card stack-sm">
+              <h2>Window &amp; System</h2>
+              <label class="toggle-row">
+                <span>Always On Top (Screen-Saver)</span>
+                <input id="set-top" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Start PixelPaw at Login</span>
+                <input id="set-login" type="checkbox" />
+              </label>
+              <label class="toggle-row">
+                <span>Pause Animation</span>
+                <input id="set-paused" type="checkbox" />
+              </label>
+              <label class="field-row">
+                <span>Multi-Monitor Mode</span>
+                <select id="set-multimonitor">
+                  <option value="all">Walk Across All Displays</option>
+                  <option value="primary">Primary Display Only</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Settings Theme</span>
+                <select id="set-theme">
+                  <option value="system">Match OS Theme</option>
+                  <option value="light">Light</option>
+                  <option value="dark">Dark</option>
+                </select>
+              </label>
+              <label class="field-row">
+                <span>Global Shortcut</span>
+                <input id="set-shortcut" type="text" value="CommandOrControl+Shift+P" />
+              </label>
+              <ul class="help-list">
+                <li><strong>Tap cat 5 times:</strong> Open/hide Settings</li>
+                <li><strong>Double-click cat:</strong> Show current time</li>
+                <li><strong>Drag cat:</strong> Move anywhere on screen</li>
+                <li><strong>Right-click cat:</strong> Quick menu</li>
+              </ul>
+              <button id="btn-reset-all" type="button" class="btn-secondary">Reset Preferences to Default</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Quit App -->
+        <button id="btn-quit-app" type="button" class="btn-danger">Quit PixelPaw</button>
+      </main>
+    </div>
+
+    <script type="module" src="./panel.js"></script>
+  </body>
+</html>

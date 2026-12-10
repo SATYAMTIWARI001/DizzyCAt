@@ -1,32 +1,43 @@
-# Custom `.glb` Pet Models
+# PixelPaw 3D Models (`assets/models/`)
 
-PixelPaw ships with three procedural Three.js pets (`cat`, `dog`, `bird`) that require zero external files.
+PixelPaw loads rigged `.glb` models using Three.js `GLTFLoader` and drives their skeletal animations via `AnimationMixer`, mapped by `assets/models/pets.json`.
 
-To add your own 3D `.glb` pet:
+Included CC0 models:
+- `cat.glb` — Rigged & skinned cat with 15 animation clips (`idle`, `walk`, `run`, `sit`, `lie`, `sleep`, `stretch`, `yawn`, `groom`, `jump`, `happy`, `curious`, `alert`, `eat`, `meow`)
+- `dog.glb` — Rigged & skinned dog (`idle`, `walk`, `run`, `sit`, `sleep`, `happy`, `alert`)
+- `bird.glb` — Rigged & skinned bird (`idle`, `walk`, `run`, `sleep`, `happy`, `alert`)
 
-1. Place your `.glb` file in `assets/models/`, for example `assets/models/fox.glb`.
-2. Add an entry to `assets/models/pets.config.json`:
+## Swapping or Adding Your Own `.glb` Cat / Pet
+
+1. Place your rigged `.glb` file in `assets/models/`, e.g. `my-cat.glb`.
+2. Add or edit an entry in `assets/models/pets.json`:
 
 ```json
 {
-  "customPets": [
-    {
-      "id": "fox",
-      "label": "Fox",
-      "glb": "fox.glb",
-      "scale": 1.0,
-      "yOffset": 0
+  "id": "siamese",
+  "label": "Siamese Cat",
+  "glb": "my-cat.glb",
+  "scale": 1.0,
+  "bones": {
+    "head": "Head",
+    "neck": "Neck",
+    "spine": "Spine",
+    "tail": ["Tail1", "Tail2"],
+    "sockets": {
+      "head": "HeadSocket",
+      "face": "FaceSocket",
+      "neck": "NeckSocket",
+      "back": "BackSocket"
     }
-  ]
+  },
+  "animations": {
+    "idle": "Idle_Clip",
+    "walk": "Walk_Clip",
+    "run": "Run_Clip",
+    "sleep": "Sleep_Clip"
+  }
 }
 ```
 
-3. Restart PixelPaw (or switch to it in the command box with `pet fox` or in Settings).
-
-### Animation Clip Mapping (Optional)
-If your `.glb` includes embedded animations, PixelPaw automatically looks for clip names containing:
-- `idle` (default loop)
-- `walk` / `run` / `hop`
-- `happy` / `jump`
-- `sleep`
-- `alert`
+3. If your custom `.glb` does not have `HeadSocket` / `NeckSocket` / `BackSocket`, PixelPaw automatically falls back to attaching outfits to the named `head`, `neck`, or `spine` bone!
+4. If a `.glb` file is missing or fails to load, PixelPaw gracefully falls back to its built-in procedural 3D pet.

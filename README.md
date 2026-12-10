@@ -1,47 +1,22 @@
 # PixelPaw
 
-A cozy, lightweight, cross-platform **3D desktop pet companion** built with Electron and Three.js. Runs **100% locally** with zero backend, zero accounts, and zero API keys.
+> **Important — Desktop Electron App Only:** PixelPaw renders a floating, transparent, click-through 3D cat over your entire OS desktop (`Electron` + `Three.js`). **AI Studio and standard web browsers cannot display the floating desktop cat.** To run PixelPaw, clone or download this repository and launch it locally with **`npm install && npm start`** (or **`npm run test:cat`** to open only the cat window with DevTools).
 
-![PixelPaw Demo](./assets/demo-placeholder.gif)
-<!-- Replace ./assets/demo-placeholder.gif with a screen recording of PixelPaw on your desktop -->
-
----
-
-## Features
-
-- **Procedural 3D Pets (No External Model Licensing Issues)**
-  - **Cat (Mochi)**, **Dog (Biscuit)**, and **Bird (Pip)** crafted from toon-shaded Three.js primitives with warm/cool lighting and a crisp rim light.
-  - Drop-in support for custom `.glb` models via `assets/models/pets.config.json`.
-- **Expressive State Machine (Capped at 30 FPS)**
-  - **Idle**: Breathing, tail wag / ear twitch / wing flutter, automatic blinking, and smooth cursor look-at.
-  - **Sleep**: Curls down after 2 minutes of inactivity with floating `Zzz` particles.
-  - **Happy**: Single-click for a joyful bounce and floating heart particles.
-  - **Walk**: Gently strolls along the bottom edge of your screen.
-  - **Alert**: Shake/hop animation + rim pulse when a timer or calendar reminder fires.
-  - Pauses rendering automatically when hidden to minimize CPU/GPU usage.
-- **Frameless, Click-Through Desktop Window**
-  - `300×350` transparent always-on-top window visible across all workspaces (including over macOS fullscreen spaces).
-  - Click-through on transparent pixels; captures mouse events only on the pet and UI bubbles.
-  - Draggable anywhere on screen, with last position and pet saved locally in JSON (`app.getPath('userData')`).
-- **Local Time & Hourly Chime**
-  - Double-click the pet or run `time` in the command box for local time & date.
-  - Optional hourly chime in Settings.
-- **Timers & Pomodoro**
-  - Right-click the pet for quick presets (`5m`, `10m`, `25m` Pomodoro) or enter custom durations (`10m`, `1h30m`, `45s tea`).
-  - Supports multiple simultaneous named countdown timers with native OS notifications and procedural Web Audio chimes.
-- **Natural-Language Calendar & `.ics` Export**
-  - Quick-add events like `"Meeting tomorrow 3pm"` or `"Dentist 15 Jan 10:30"` powered locally by `chrono-node`.
-  - Saves events locally in JSON, generates a standards-compliant RFC 5545 `.ics` file (with a 10-minute `VALARM`), and opens it in your OS default calendar app (macOS Calendar, Outlook, etc.).
-  - Reminds you **10 minutes before** and **at event time**. Type `agenda` or `today` to see today's schedule.
-- **Command Box & Global Shortcut**
-  - Press `Cmd+Shift+P` (macOS) or `Ctrl+Shift+P` (Windows/Linux) anywhere to focus the command box.
-  - Commands: `time`, `timer 5m [name]`, `add <event>`, `remind <event>`, `agenda`, `pet <cat|dog|bird>`, `sleep`, `wake`, `settings`, `help`.
+**PixelPaw** is a 100% offline, cross-platform (macOS, Windows, Linux) 3D desktop companion. No backend, no cloud sync, no accounts, and no API keys. Your preferences stay in a local JSON file on your computer.
 
 ---
 
-## Install & Run
+## Default Behavior
 
-Requires **Node.js 20+** and **npm**.
+- **Cat-First Startup**: Launching `npm start` shows **only the 3D cat** floating over your desktop and fullscreen apps—no control panel, no window chrome, and no Dock/taskbar clutter.
+- **Click-Through Transparent Window**: Clicks on transparent pixels pass straight through to the apps underneath (`setIgnoreMouseEvents(true, { forward: true })`). Only the cat and its bubbles receive clicks.
+- **5-Tap Settings**: Click/tap the cat **5 times within 2 seconds** (excluding drags) to open or hide the **PixelPaw Settings** window. On the 3rd tap, the cat hints `"2 more taps..."`. Fewer taps trigger a happy purr/hop.
+- **Guaranteed Procedural Cat + Optional `.glb` Models**: The cat renders immediately from procedural low-poly Three.js geometry (body, head, ears, 4-segment tail, whiskers, closing eyelids). Optional `.glb` models in `assets/models/` load in the background without blocking startup.
+- **Single-Screen Settings & Minimal Tray**: Settings provides pet size, fur color, outfits (hat, bow tie, glasses, scarf), roaming on/off, offline voice on/off (OFF by default), quick timers, and a **Quit PixelPaw** button, with extra options tucked under a collapsed **Advanced** section. The menu-bar/tray icon contains **Open Settings** and **Quit**.
+
+---
+
+## Quick Start
 
 ```bash
 git clone https://github.com/your-username/pixelpaw.git
@@ -50,70 +25,38 @@ npm install
 npm start
 ```
 
-### OS-Specific Notes
+### Diagnostic & Optional Commands
 
-- **macOS (Apple Silicon & Intel)**
-  - Floats over all Spaces and fullscreen apps (`setAlwaysOnTop(true, 'screen-saver')` + `setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true })`) with `app.dock.hide()` and `focusable: false` so it never steals keyboard focus.
-  - On first launch, macOS may ask for Notification permission.
-  - For Apple Silicon packaging, `npm run dist` builds arm64 `.dmg` and `.zip` targets.
-- **Windows 10 / 11**
-  - Uses `'screen-saver'` always-on-top level, `skipTaskbar: true`, and GPU-accelerated alpha transparency. Single-click the tray icon to show/hide, right-click for the menu.
-  - Supports **Start at Login** via Settings or the tray menu.
-- **Ubuntu / Linux**
-  - Requires an active desktop compositor (Mutter/GNOME, KWin/KDE, or Picom) for transparent windows, and launches with `--enable-transparent-visuals`.
-  - If the transparent window renders with a black background on your GPU driver, run with the software fallback flags:
-    ```bash
-    npm start -- --enable-transparent-visuals --disable-gpu
-    ```
-  - Tray icons on Ubuntu GNOME require the **AppIndicator and KStatusNotifierItem Support** extension (`gnome-shell-extension-appindicator`).
+- **`npm run test:cat`** — Opens only the floating cat overlay with DevTools detached and logs WebGL & scene lifecycle stages (`renderer created`, `scene created`, `model added`, `first frame drawn`).
+- **`npm run test:overlay`** — Minimal transparent click-through window sanity test.
+- **`npm run setup`** — Optional one-time (~40 MB) offline Vosk speech model download (`en-us`, `en-in`, or `hi`). You can also click **Download voice model** inside Settings whenever you choose to turn voice on.
+- **`npm test`** — Runs automated unit tests (5-tap counter, procedural cat geometry & animation, store defaults, offline intent parser, and safety checks).
 
-### Development & Browser Preview
-
-```bash
-# Launch Electron with DevTools attached (desktop OS)
-npm run dev
-
-# Or preview the 3D pet and UI directly in a web browser on http://localhost:3000
-node scripts/dev.js --web
-```
+> **Linux Transparency Note:** Transparent overlays require a compositing window manager (GNOME/Mutter, KDE/KWin, Picom, etc.). If you see a black box behind the pet on certain Linux GPU drivers, run:
+> ```bash
+> npm start -- --disable-gpu
+> ```
 
 ---
 
-## Packaging (`npm run dist`)
+## Controls
 
-Create distributable installers using `electron-builder`:
-
-```bash
-npm run dist
-```
-
-Outputs are written to `dist/`:
-- **macOS**: `.dmg`, `.zip`
-- **Windows**: `.exe` (NSIS installer & portable)
-- **Linux**: `.AppImage`, `.deb`
+| Action | Result |
+| --- | --- |
+| **Tap cat 5 times** (within 2s) | Open / hide **PixelPaw Settings** (`"2 more taps..."` hint on tap 3) |
+| **Tap cat 1–4 times** | Happy hop, purr sound, and floating hearts |
+| **Double-click cat** | Shows current local time & date bubble |
+| **Drag cat** | Pick up and move anywhere on screen |
+| **Right-click cat** | Mini quick menu (5m/10m/25m Timer, Command/Event, Settings, Hide, Quit) |
+| **`Cmd/Ctrl + Shift + P`** | Toggle **PixelPaw Settings** |
 
 ---
 
-## Adding Custom 3D Pets (`.glb`)
+## Optional Offline Voice & Extra Features
 
-1. Copy your `.glb` file into `assets/models/` (for example, `assets/models/fox.glb`).
-2. Register it in `assets/models/pets.config.json`:
-
-```json
-{
-  "customPets": [
-    {
-      "id": "fox",
-      "label": "Fox",
-      "glb": "fox.glb",
-      "scale": 1.0,
-      "yOffset": 0
-    }
-  ]
-}
-```
-
-3. Restart PixelPaw and select your pet from the tray menu, Settings, or via `pet fox` in the command box.
+- **100% Offline Voice Control** (OFF by default, see [docs/VOICE.md](./docs/VOICE.md)): Uses `vosk-browser` (WebAssembly) locally in RAM plus OS-native speech synthesis. If no model is downloaded yet, Settings offers a one-click **Download voice model** button rather than failing.
+- **Timers & `.ics` Calendar**: Start `5m`, `10m`, or `25m` timers from Settings or the cat's right-click menu, or open **Advanced -> Calendar** to add natural-language events (`"Meeting tomorrow 3pm"`) exported as local `.ics` files.
+- **Custom `.glb` Drop-In**: Place a rigged `.glb` file in `assets/models/` and map its bones/clips in `assets/models/pets.json`. If loading fails, PixelPaw falls back cleanly to the procedural 3D cat.
 
 ---
 
@@ -121,41 +64,31 @@ Outputs are written to `dist/`:
 
 ```text
 pixelpaw/
-├── main.js                 # Electron main process, tray, IPC, chrono-node, .ics & reminders
-├── preload.js              # contextBridge API (contextIsolation: true, nodeIntegration: false)
-├── package.json            # Dependencies, npm scripts (start, dev, dist), electron-builder config
-├── LICENSE                 # MIT License
-├── README.md
+├── main/                  # Electron main process (windows, IPC, store, tray, timers, calendar, voice/)
+├── preload/               # Context-isolated preload bridges (overlay, panel, voice-worker)
+├── overlay/               # Transparent cat overlay, procedural low-poly 3D cat, animations, outfits, roam, 5-tap
+├── panel/                 # Single-screen PixelPaw Settings window + live 3D preview & collapsed Advanced
+├── renderer/voice/        # AudioWorklet mic capture, offline Vosk recognizer, worker host
 ├── assets/
-│   ├── icon.png            # App icon (256x256)
-│   ├── tray-icon.png       # Windows / Linux tray icon
-│   ├── tray-iconTemplate.png
-│   ├── tray-iconTemplate@2x.png
-│   └── models/
-│       ├── pets.config.json # Custom .glb pet registry
-│       └── README.md
-├── renderer/
-│   ├── index.html          # Strict CSP shell + UI markup
-│   ├── pet.js              # Three.js procedural Cat/Dog/Bird + GLTFLoader + state machine
-│   ├── ui.js               # Speech bubbles, multi-timers, command router, Web Audio SFX
-│   └── styles.css          # OS-adaptive light/dark theme styles
-└── scripts/
-    ├── dev.js              # Electron dev launcher / headless web preview server
-    ├── generate-icons.js   # Procedural PNG icon generator
-    └── verify.js           # Syntax, asset, and CSP hash verification
+│   ├── models/            # Optional cat.glb, dog.glb, bird.glb + pets.json + vosk/ (git-ignored)
+│   ├── outfits/           # Optional custom .glb accessory drop-ins
+│   ├── sounds/            # Local WAV sound effects (meow, purr, chime, alert)
+│   └── icons/             # App & menu-bar tray icons
+├── docs/                  # Offline voice setup, permissions, and safety documentation (VOICE.md)
+├── tests/                 # Automated Node unit tests (core, cat 3D, intent-parser, safety)
+├── scripts/               # test-cat.js, verify.js, download-models.js, test-overlay.js, dev.js
+├── CREDITS.md
+└── LICENSE (MIT)
 ```
 
----
+## Packaging Installers (Optional)
 
-## Roadmap
+```bash
+npm run dist
+```
 
-- **More Pets**: Red panda, axolotl, and pixel dragon with unique idle animations.
-- **Local Weather**: Optional offline-friendly weather check (opt-in city forecast).
-- **Mini To-Do List**: Pin 3 daily tasks inside a collapsible pet bubble.
-- **Voice & Sound Packs**: Optional push-to-talk local command trigger and custom chime packs.
-
----
+Builds native installers via `electron-builder` into `dist/` (`.dmg`/`.zip` on macOS, `.exe` NSIS/portable on Windows, `.AppImage`/`.deb` on Linux).
 
 ## License
 
-[MIT](./LICENSE)
+MIT License — see [LICENSE](./LICENSE) and [CREDITS.md](./CREDITS.md).

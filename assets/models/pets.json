@@ -1,0 +1,110 @@
+{
+  "defaultPet": "cat",
+  "pets": [
+    {
+      "id": "cat",
+      "label": "Cat (Mochi)",
+      "glb": "cat.glb",
+      "scale": 1.0,
+      "bones": {
+        "head": "Head",
+        "neck": "Neck",
+        "chest": "Chest",
+        "spine": "Spine",
+        "jaw": "Jaw",
+        "earL": "EarL",
+        "earR": "EarR",
+        "eyeL": "EyeL",
+        "eyeR": "EyeR",
+        "tail": ["Tail1", "Tail2", "Tail3", "Tail4"],
+        "sockets": {
+          "head": "HeadSocket",
+          "face": "FaceSocket",
+          "neck": "NeckSocket",
+          "back": "BackSocket"
+        }
+      },
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "sit": "sit",
+        "lie": "lie",
+        "sleep": "sleep",
+        "stretch": "stretch",
+        "yawn": "yawn",
+        "groom": "groom",
+        "jump": "jump",
+        "happy": "happy",
+        "curious": "curious",
+        "alert": "alert",
+        "eat": "eat",
+        "meow": "meow"
+      }
+    },
+    {
+      "id": "dog",
+      "label": "Dog (Biscuit)",
+      "glb": "dog.glb",
+      "scale": 1.0,
+      "bones": {
+        "head": "Head",
+        "neck": "Neck",
+        "chest": "Chest",
+        "spine": "Spine",
+        "jaw": "Jaw",
+        "earL": "EarL",
+        "earR": "EarR",
+        "eyeL": "EyeL",
+        "eyeR": "EyeR",
+        "tail": ["Tail1", "Tail2"],
+        "sockets": {
+          "head": "HeadSocket",
+          "face": "FaceSocket",
+          "neck": "NeckSocket",
+          "back": "BackSocket"
+        }
+      },
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "sit": "sit",
+        "sleep": "sleep",
+        "happy": "happy",
+        "alert": "alert"
+      }
+    },
+    {
+      "id": "bird",
+      "label": "Bird (Pip)",
+      "glb": "bird.glb",
+      "scale": 0.95,
+      "bones": {
+        "head": "Head",
+        "neck": "Neck",
+        "chest": "Chest",
+        "spine": "Spine",
+        "eyeL": "EyeL",
+        "eyeR": "EyeR",
+        "wingL": "WingL",
+        "wingR": "WingR",
+        "tail": ["Tail1"],
+        "sockets": {
+          "head": "HeadSocket",
+          "face": "FaceSocket",
+          "neck": "NeckSocket",
+          "back": "BackSocket"
+        }
+      },
+      "animations": {
+        "idle": "idle",
+        "walk": "walk",
+        "run": "run",
+        "sleep": "sleep",
+        "happy": "happy",
+        "alert": "alert"
+      }
+    }
+  ]
+}

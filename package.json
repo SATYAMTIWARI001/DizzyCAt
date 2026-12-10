@@ -2,19 +2,26 @@
   "name": "pixelpaw",
   "version": "1.0.0",
   "description": "Cross-platform local 3D desktop pet companion with time, timers, and natural-language calendar reminders.",
-  "main": "main.js",
+  "main": "main/main.js",
   "author": "PixelPaw Contributors",
   "license": "MIT",
   "scripts": {
+    "setup": "node scripts/download-models.js",
     "start": "electron .",
     "dev": "node scripts/dev.js",
+    "test": "node --test tests/*.test.js",
+    "test:voice": "electron scripts/test-voice.js",
+    "test:overlay": "electron scripts/test-overlay.js",
+    "test:cat": "electron scripts/test-cat.js",
     "dist": "electron-builder",
     "build": "node scripts/verify.js",
     "lint": "node scripts/verify.js --lint"
   },
   "dependencies": {
+    "adm-zip": "^0.6.1",
     "chrono-node": "^2.10.3",
-    "three": "^0.187.0"
+    "three": "^0.187.0",
+    "vosk-browser": "^0.0.8"
   },
   "devDependencies": {
     "electron": "^45.7.0",
@@ -27,29 +34,36 @@
       "output": "dist"
     },
     "files": [
-      "main.js",
-      "preload.js",
+      "main/**/*",
+      "preload/**/*",
+      "overlay/**/*",
+      "panel/**/*",
       "renderer/**/*",
       "assets/**/*",
+      "docs/**/*",
       "package.json"
     ],
     "mac": {
       "category": "public.app-category.productivity",
-      "icon": "assets/icon.png",
+      "icon": "assets/icons/icon.png",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "PixelPaw uses the microphone locally for offline voice commands. Audio never leaves your device.",
+        "NSAppleEventsUsageDescription": "PixelPaw uses Apple Events only for voice-controlled apps, media keys, and volume/display controls you request."
+      },
       "target": [
         "dmg",
         "zip"
       ]
     },
     "win": {
-      "icon": "assets/icon.png",
+      "icon": "assets/icons/icon.png",
       "target": [
         "nsis",
         "portable"
       ]
     },
     "linux": {
-      "icon": "assets/icon.png",
+      "icon": "assets/icons/icon.png",
       "category": "Utility",
       "target": [
         "AppImage",

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-QHspYcLLOKSarKa9WCONpLgp80qJjPebMyusqjGSeoo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';"
+    />
+    <title>PixelPaw Overlay</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script>
+  </head>
+  <body>
+    <canvas id="pet-canvas" aria-label="PixelPaw 3D Desktop Pet"></canvas>
+
+    <div id="overlay-ui" class="overlay-ui">
+      <div id="timer-badge" class="timer-badge hidden" title="Click to manage timers"></div>
+
+      <div id="speech-bubble" class="speech-bubble hidden" role="status" aria-live="polite">
+        <div id="speech-title" class="speech-title hidden"></div>
+        <div id="speech-text" class="speech-text"></div>
+      </div>
+
+      <div id="quick-menu" class="quick-menu hidden" role="menu">
+        <button type="button" data-cmd="timer-5">Timer 5m</button>
+        <button type="button" data-cmd="timer-10">Timer 10m</button>
+        <button type="button" data-cmd="timer-25">Timer 25m</button>
+        <button type="button" data-cmd="command">Command / Add Event...</button>
+        <hr />
+        <button type="button" data-cmd="panel">Settings</button>
+        <button type="button" data-cmd="hide">Hide Pet</button>
+        <button type="button" data-cmd="quit">Quit</button>
+      </div>
+
+      <div id="command-box" class="command-box hidden" role="dialog" aria-label="PixelPaw Command Box">
+        <div class="command-row">
+          <input
+            id="command-input"
+            type="text"
+            maxlength="160"
+            placeholder="Try: time, timer 10m, add Dentist 3pm..."
+            autocomplete="off"
+          />
+          <button id="command-close" type="button" title="Close (Esc)">&times;</button>
+        </div>
+        <div class="command-hint">
+          Enter to run &middot; Esc to close &middot; type &ldquo;help&rdquo; for commands
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./bubble.js"></script>
+  </body>
+</html>

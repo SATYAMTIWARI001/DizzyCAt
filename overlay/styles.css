@@ -1,0 +1,343 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+
+#pet-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  background: transparent;
+}
+
+.overlay-ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* Timer Countdown Pill above Pet */
+.timer-badge {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  background: rgba(24, 27, 36, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+
+.timer-badge:hover {
+  transform: translate(-50%, -102%) scale(1.03);
+}
+
+/* Speech Bubble */
+.speech-bubble {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  max-width: 260px;
+  min-width: 110px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 252, 247, 0.96);
+  color: #1d202b;
+  border: 1px solid rgba(28, 32, 44, 0.12);
+  box-shadow: 0 10px 26px rgba(15, 18, 28, 0.24);
+  font-size: 13px;
+  line-height: 1.4;
+  word-wrap: break-word;
+  animation: bubble-pop 0.18s ease-out;
+}
+
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: rgba(255, 252, 247, 0.96);
+  border-right: 1px solid rgba(28, 32, 44, 0.12);
+  border-bottom: 1px solid rgba(28, 32, 44, 0.12);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.speech-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #e06b3b;
+  margin-bottom: 3px;
+}
+
+.speech-text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Right-click Quick Menu */
+.quick-menu {
+  position: fixed;
+  pointer-events: auto;
+  width: 196px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(28, 31, 42, 0.96);
+  color: #f3f5fa;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 40;
+}
+
+.quick-menu button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.quick-menu button:hover {
+  background: rgba(255, 140, 96, 0.22);
+  color: #ffffff;
+}
+
+.quick-menu hr {
+  border: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin: 4px 6px;
+}
+
+/* Command Box */
+.command-box {
+  position: fixed;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  width: 320px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(25, 28, 38, 0.96);
+  color: #f5f7fb;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+  z-index: 50;
+}
+
+.command-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.command-box input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 13px;
+  outline: none;
+}
+
+.command-box input:focus {
+  border-color: #ff8c60;
+}
+
+.command-box button {
+  appearance: none;
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #eef1f7;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.command-box button:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.command-hint {
+  margin-top: 5px;
+  font-size: 11px;
+  color: rgba(235, 240, 250, 0.65);
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -92%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+/* Voice HUD Pill & Confirmation Controls */
+.voice-hud {
+  position: fixed;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 45;
+}
+
+.voice-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 240px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(20, 23, 32, 0.9);
+  color: #f4f6fb;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.voice-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.voice-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #4ade80;
+}
+
+.voice-hud[data-state="command_listening"] .voice-dot {
+  background: #38bdf8;
+  box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7);
+  animation: voice-pulse 1.2s infinite;
+}
+
+.voice-hud[data-state="thinking"] .voice-dot {
+  background: #fbbf24;
+  animation: voice-pulse 0.8s infinite;
+}
+
+.voice-hud[data-state="talking"] .voice-dot {
+  background: #ff8c5a;
+  animation: voice-pulse 0.7s infinite;
+}
+
+.voice-hud[data-state="confused"] .voice-dot {
+  background: #c084fc;
+}
+
+.voice-hud[data-state="muted"] .voice-dot {
+  background: #ef4444;
+}
+
+.voice-confirm {
+  background: rgba(23, 26, 36, 0.96);
+  color: #f4f6fb;
+  border: 1px solid rgba(255, 140, 90, 0.55);
+  border-radius: 12px;
+  padding: 8px 10px;
+  max-width: 250px;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.42);
+  font-size: 12px;
+  text-align: center;
+}
+
+.voice-confirm-msg {
+  margin-bottom: 7px;
+  line-height: 1.35;
+}
+
+.voice-confirm-btns {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.voice-yes,
+.voice-no {
+  appearance: none;
+  border: 0;
+  border-radius: 7px;
+  padding: 4px 14px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.voice-yes {
+  background: #e76f3c;
+  color: #ffffff;
+}
+
+.voice-no {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f4f6fb;
+}
+
+@keyframes voice-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 140, 90, 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgba(255, 140, 90, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 140, 90, 0);
+  }
+}
+

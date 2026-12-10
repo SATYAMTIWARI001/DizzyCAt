@@ -7,3 +7,6 @@ Thumbs.db
 *.log
 .env*
 !.env.example
+assets/models/vosk/*
+!assets/models/vosk/README.md
+
